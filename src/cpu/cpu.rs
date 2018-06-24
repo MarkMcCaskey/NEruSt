@@ -211,7 +211,6 @@ impl Cpu {
                 cpx(self, &ram, opop);
                 4
             }
-
             // Shouldn't ever happen. If it does... well, yuh dun fuck'd son
             // NOTE: can use unreachable!() to tell the compiler this ^
             _ => {

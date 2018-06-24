@@ -14,12 +14,14 @@ use rom::rom::*;
 
 fn main() {
     let settings = Settings::new();
+
     let mut cpu = Cpu::new();
     let mut ram = Ram {
-        data: vec![0x15, 0x25],
+        data: vec![0u8; 0xFFFF],
     };
-    let rom = Rom {
-        data: vec![0xA5, 0x01],
-    };
-    cpu.run_instruction(&mut ram, &rom);
+
+    let rom = Rom::from_file(settings.rom_file).expect("Could not read ROM from file");
+    loop {
+        cpu.run_instruction(&mut ram, &rom);
+    }
 }

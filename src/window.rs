@@ -1,3 +1,4 @@
+use nes::{Button, Nes};
 use sdl2::{self, event::Event, keyboard::Keycode, render::Canvas, video::Window, Sdl};
 
 pub struct EmuWindow {
@@ -32,7 +33,7 @@ impl EmuWindow {
         self.canvas.present();
     }
 
-    pub fn handle_events(&mut self) {
+    pub fn handle_events(&mut self, nes: &mut Nes) {
         for event in self.sdl_context.event_pump().unwrap().poll_iter() {
             match event {
                 Event::Quit { .. } => ::std::process::exit(0),
@@ -40,14 +41,32 @@ impl EmuWindow {
                 Event::KeyDown {
                     keycode: Some(keycode),
                     ..
-                } => {
-                    match keycode {
-                        Keycode::A => (), // press A
-                        Keycode::B => (), // press B
-                        Keycode::Escape => ::std::process::exit(0),
-                        _ => (),
-                    }
-                }
+                } => match keycode {
+                    Keycode::A => nes.set_button(Button::A, false, true),
+                    Keycode::B => nes.set_button(Button::B, false, true),
+                    Keycode::H => nes.set_button(Button::Left, false, true),
+                    Keycode::J => nes.set_button(Button::Down, false, true),
+                    Keycode::K => nes.set_button(Button::Up, false, true),
+                    Keycode::L => nes.set_button(Button::Right, false, true),
+                    Keycode::Num1 => nes.set_button(Button::Start, false, true),
+                    Keycode::Num2 => nes.set_button(Button::Select, false, true),
+                    Keycode::Escape => ::std::process::exit(0),
+                    _ => (),
+                },
+                Event::KeyUp {
+                    keycode: Some(keycode),
+                    ..
+                } => match keycode {
+                    Keycode::A => nes.set_button(Button::A, false, false),
+                    Keycode::B => nes.set_button(Button::B, false, false),
+                    Keycode::H => nes.set_button(Button::Left, false, false),
+                    Keycode::J => nes.set_button(Button::Down, false, false),
+                    Keycode::K => nes.set_button(Button::Up, false, false),
+                    Keycode::L => nes.set_button(Button::Right, false, false),
+                    Keycode::Num1 => nes.set_button(Button::Start, false, false),
+                    Keycode::Num2 => nes.set_button(Button::Select, false, false),
+                    _ => (),
+                },
                 _ => (),
             }
         }

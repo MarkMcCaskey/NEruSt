@@ -1,5 +1,5 @@
 use cpu::addressing_modes::OpcodeOperand;
-use cpu::cpu::{Cpu, ProcessorStatusFlag};
+use cpu::cpu::{Cpu, Interrupt, ProcessorStatusFlag};
 use getset::GetSet;
 
 //////////////////////////////////////////////////
@@ -611,14 +611,7 @@ pub fn beq(cpu: &mut Cpu, opop: OpcodeOperand) -> bool {
 
 // TODO: this function is probably wrong
 pub fn brk(cpu: &mut Cpu, cpu_map: &mut GetSet) {
-    cpu.set_flag_value(ProcessorStatusFlag::Interrupt, true);
-    cpu.set_flag_value(ProcessorStatusFlag::Break, true);
-    let idx = cpu.s;
-    cpu_map.set(idx as u16, cpu.pc as u8);
-    cpu_map.set(idx.wrapping_sub(1) as u16, (cpu.pc >> 8) as u8);
-    cpu_map.set(idx.wrapping_sub(2) as u16, cpu.p); 
-    cpu.s = cpu.s.wrapping_sub(3);
-    cpu.pc = cpu_map.get(0xFFFE) as u16 | ((cpu_map.get(0xFFFF) as u16) << 8);
+    cpu.handle_interrupt(cpu_map, Interrupt::Brk);
 }
 
 pub fn rti(cpu: &mut Cpu, cpu_map: &GetSet) {

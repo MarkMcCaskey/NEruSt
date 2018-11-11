@@ -29,6 +29,14 @@ pub enum ProcessorStatusFlag {
     Negative,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub enum Interrupt {
+    Reset,
+    Nmi,
+    Irq,
+    Brk,
+}
+
 impl Cpu {
     /// Initializes the SELF registers (currently placeholder values)
     pub fn new() -> Self {
@@ -52,6 +60,26 @@ impl Cpu {
     pub fn get_processor_status_flag(&self, flag: ProcessorStatusFlag) -> bool {
         let flag_bit = 1 << (flag as u8);
         (self.p & flag_bit) == flag_bit
+    }
+
+    pub fn handle_interrupt(&mut self, cpu_map: &mut GetSet, interrupt_type: Interrupt) {
+        match interrupt_type {
+            Interrupt::Reset => {
+                unimplemented!("Todo: hook this up to a button");
+            }
+            Interrupt::Nmi => {}
+            Interrupt::Irq => (),
+            Interrupt::Brk => {
+                self.set_flag_value(ProcessorStatusFlag::Interrupt, true);
+                self.set_flag_value(ProcessorStatusFlag::Break, true);
+                let idx = self.s;
+                cpu_map.set(idx as u16, self.pc as u8);
+                cpu_map.set(idx.wrapping_sub(1) as u16, (self.pc >> 8) as u8);
+                cpu_map.set(idx.wrapping_sub(2) as u16, self.p);
+                self.s = self.s.wrapping_sub(3);
+                self.pc = cpu_map.get(0xFFFE) as u16 | ((cpu_map.get(0xFFFF) as u16) << 8);
+            }
+        }
     }
 
     pub fn run_instruction(&mut self, cpu_map: &mut GetSet) -> u8 {

@@ -1,3 +1,7 @@
+//! The Pixel Processing Unit.
+//!
+//! Used to draw to the screen.
+
 use crate::getset::GetSet;
 
 #[derive(Debug, Clone, Default)]
@@ -55,7 +59,7 @@ impl Ppu {
     }
 
     /// Returns the number of cycles that have passed.
-    pub fn run_instruction<GS: GetSet>(&mut self, ppu_mem: GS) -> u8 {
+    pub fn run_instruction<MEM: GetSet, MAP: GetSet>(&mut self, ppu_mem: MEM, ppu_map: MAP) -> u8 {
         0
     }
 }

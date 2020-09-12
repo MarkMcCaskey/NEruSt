@@ -195,7 +195,7 @@ impl Cpu {
                 let opop = abs(data);
                 jsr(self, cpu_map, opop);
 
-                pc_inc_by = todo!("AHH");
+                pc_inc_by = 0;
                 6
             }
 

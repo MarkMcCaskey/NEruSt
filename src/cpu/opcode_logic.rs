@@ -169,7 +169,7 @@ pub fn plp(cpu: &mut Cpu, cpu_map: &mut dyn GetSet) {
     cpu.p = cpu_map.get(idx as u16) & 0b11001111 | 0b00100000;
 }
 
-// TODO: possibly wrong 
+// TODO: possibly wrong
 pub fn php(cpu: &mut Cpu, cpu_map: &mut dyn GetSet) {
     let idx = cpu.s;
     cpu_map.set(idx as u16, cpu.p | 0b00110000);

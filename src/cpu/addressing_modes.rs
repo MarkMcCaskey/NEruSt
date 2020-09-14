@@ -23,7 +23,9 @@ pub fn izx(addr: u8, x: u8, cpu_map: &dyn GetSet) -> u16 {
 }
 
 pub fn izy(addr: u8, y: u8, cpu_map: &dyn GetSet) -> (u16, bool) {
-    let derefed_addr = cpu_map.get_16(addr as u16);
+    let lo = cpu_map.get(addr as u16);
+    let hi = cpu_map.get(addr.wrapping_add(1) as u16);
+    let derefed_addr = lo as u16 | ((hi as u16) << 8);
     let indexed_derefed_addr = derefed_addr + y as u16;
     (
         indexed_derefed_addr,

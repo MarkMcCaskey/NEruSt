@@ -17,7 +17,9 @@ pub fn zpy(addr: u8, y: u8) -> u16 {
 }
 
 pub fn izx(addr: u8, x: u8, cpu_map: &dyn GetSet) -> u16 {
-    cpu_map.get_16(addr.wrapping_add(x) as u16)
+    let lo = cpu_map.get(addr.wrapping_add(x) as u16);
+    let hi = cpu_map.get(addr.wrapping_add(x).wrapping_add(1) as u16);
+    lo as u16 | ((hi as u16) << 8)
 }
 
 pub fn izy(addr: u8, y: u8, cpu_map: &dyn GetSet) -> (u16, bool) {

@@ -29,7 +29,7 @@ pub fn izy(addr: u8, y: u8, cpu_map: &dyn GetSet) -> (u16, bool) {
     let indexed_derefed_addr = derefed_addr + y as u16;
     (
         indexed_derefed_addr,
-        indexed_derefed_addr > derefed_addr | 0x0FF,
+        indexed_derefed_addr & 0xFF00 != derefed_addr & 0xFF00,
     )
 }
 
@@ -39,12 +39,12 @@ pub fn abs(addr: u16) -> u16 {
 
 pub fn abx(addr: u16, x: u8) -> (u16, bool) {
     let indexed_addr = addr + x as u16;
-    (indexed_addr, indexed_addr > addr | 0xFF)
+    (indexed_addr, indexed_addr & 0xFF00 != addr & 0xFF00)
 }
 
 pub fn aby(addr: u16, y: u8) -> (u16, bool) {
     let indexed_addr = addr + y as u16;
-    (indexed_addr, indexed_addr > addr | 0x0FF)
+    (indexed_addr, indexed_addr & 0xFF00 != addr & 0xFF00)
 }
 
 pub fn ind(addr: u16, cpu_map: &dyn GetSet) -> u16 {

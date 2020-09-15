@@ -686,10 +686,10 @@ impl Cpu {
 
             0x91 => {
                 let operand = cpu_map.get(self.pc + 1);
-                let (addr, add_cycle) = izy(operand, self.y, cpu_map);
+                let (addr, _) = izy(operand, self.y, cpu_map);
                 sta(self, addr, cpu_map);
                 pc_inc_by = 2;
-                cyc_inc_by = 5 + add_cycle as u8;
+                cyc_inc_by = 6;
             }
 
             0x94 => {
@@ -724,10 +724,10 @@ impl Cpu {
 
             0x99 => {
                 let operand = cpu_map.get_16(self.pc + 1);
-                let (addr, add_cycle) = aby(operand, self.y);
+                let (addr, _) = aby(operand, self.y);
                 sta(self, addr, cpu_map);
                 pc_inc_by = 3;
-                cyc_inc_by = 4 + add_cycle as u8;
+                cyc_inc_by = 5;
             }
 
             0x9A => {
@@ -739,10 +739,10 @@ impl Cpu {
 
             0x9D => {
                 let operand = cpu_map.get_16(self.pc + 1);
-                let (addr, add_cycle) = abx(operand, self.x);
+                let (addr, _) = abx(operand, self.x);
                 sta(self, addr, cpu_map);
                 pc_inc_by = 3;
-                cyc_inc_by = 4 + add_cycle as u8;
+                cyc_inc_by = 5;
             }
 
             0xA0 => {
@@ -1008,7 +1008,7 @@ impl Cpu {
 
             0xD1 => {
                 let operand = cpu_map.get(self.pc + 1);
-                let (addr, add_cycle) = izy(operand, self.x, cpu_map);
+                let (addr, add_cycle) = izy(operand, self.y, cpu_map);
                 cmp(self, cpu_map.get(addr));
                 pc_inc_by = 2;
                 cyc_inc_by = 5 + add_cycle as u8;

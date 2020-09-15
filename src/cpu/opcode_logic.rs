@@ -382,6 +382,9 @@ fn common_cmp(cpu: &mut Cpu, first: u8, second: u8) {
     cpu.set_flag_value(ProcessorStatusFlag::Zero, zero_flag);
 }
 
+/*0110 0101
+X--- --XX*/
+
 pub fn cmp(cpu: &mut Cpu, val: u8) {
     common_cmp(cpu, cpu.acc, val);
 }

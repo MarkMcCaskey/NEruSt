@@ -507,7 +507,7 @@ pub fn brk(cpu: &mut Cpu, cpu_map: &mut dyn GetSet) {
 
 pub fn rti(cpu: &mut Cpu, cpu_map: &dyn GetSet) {
     cpu.p = cpu_map.get(cpu.s.wrapping_add(1) as u16 | 0x100) & 0xCF | 0x20;
-    let lo = cpu_map.get(cpu.s.wrapping_add(2) as u16 | 0x100); 
+    let lo = cpu_map.get(cpu.s.wrapping_add(2) as u16 | 0x100);
     let hi = cpu_map.get(cpu.s.wrapping_add(3) as u16 | 0x100);
     cpu.pc = lo as u16 | ((hi as u16) << 8);
     cpu.s += 3;

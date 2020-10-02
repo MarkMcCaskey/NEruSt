@@ -67,35 +67,17 @@ impl Ppu {
 
 impl GetSet for Ppu {
     fn get(&self, address: u16) -> u8 {
-        todo!()
+        match address {
+            0x2000 => unreachable!(),
+            _ => unimplemented!(),
+        }
     }
     /// It's undefined behavior to give an address that's not between
     /// 0x2000 and 0x3FFF inclusive.
     fn set(&mut self, address: u16, value: u8) {
-        match address & 0x7 {
-            0 => self.control1 = value,
-            1 => self.control2 = value,
-            2 => self.status_register = value,
-            3 => self.sprite_ram_address = value,
-            4 => self.sprite_ram_data = value,
-            5 => {
-                if self.ppu_background_scroll_offset_byte {
-                    self.ppu_background_scroll_y = value;
-                } else {
-                    self.ppu_background_scroll_x = value;
-                }
-                self.vram_address_byte = !self.vram_address_byte;
-            }
-            6 => {
-                if self.vram_address_byte {
-                    todo!("figure out what to do here, second write causes the first write to update?")
-                } else {
-                    todo!("figure out what to do here, first write does not update")
-                }
-                self.vram_address_byte = !self.vram_address_byte;
-            }
-            7 => self.vram_data = value,
-            _ => unreachable!("Todo replace this with the unsafe unreachable"),
+        match address {
+            0x2000 => self.control1 = value,
+            _ => unreachable!(),
         }
     }
 }

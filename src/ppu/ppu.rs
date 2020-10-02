@@ -58,13 +58,10 @@ impl Ppu {
         Self::default()
     }
 
-    /// Returns the number of cycles that have passed.
-    pub fn run_instruction<MEM: GetSet, MAP: GetSet>(
-        &mut self,
-        ppu_mem: &mut MEM,
-        ppu_map: &mut MAP,
-    ) -> u8 {
-        0
+    /// Simulates a certain number of PPU cycles.
+    /// Returns vblank.
+    pub fn run_instruction(&mut self, cycles: u8) -> bool {
+        false
     }
 }
 

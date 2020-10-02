@@ -6,50 +6,20 @@ use crate::getset::GetSet;
 
 #[derive(Debug, Clone, Default)]
 pub struct Ppu {
-    /// 0x2000
-    /// Write only
-    control1: u8,
+    bus: u8, // [TODO: explain]
 
-    /// 0x2001
-    /// Write only
-    control2: u8,
+    // status flags
+    ppuctrl: u8,   // $2000
+    ppumask: u8,   // $2001
+    ppustatus: u8, // $2002
 
-    /// 0x2002
-    /// Read only
-    status_register: u8,
+    // oam
+    oamaddr: u8, // $2003
 
-    /// 0x2003
-    /// Write only
-    sprite_ram_address: u8,
+    // ppu
+    ppuaddr: u16, // $2006
 
-    /// 0x2004
-    /// Read/Write
-    sprite_ram_data: u8,
-
-    /// 0x4014 (does this belong here?)
-    sprite_dma: u8,
-
-    /// 0x2005
-    /// first write
-    ppu_background_scroll_x: u8,
-
-    /// 0x2005
-    /// second write
-    ppu_background_scroll_y: u8,
-
-    /// Keeps track of which byte is being written to.
-    ppu_background_scroll_offset_byte: bool,
-
-    /// 0x2006
-    /// Write twice
-    vram_address: u16,
-
-    /// Keeps track of which byte is being written to.
-    vram_address_byte: bool,
-
-    /// 0x2007
-    /// Read/Write
-    vram_data: u8,
+    oamdma: u8, // $4014 ?
 }
 
 impl Ppu {
@@ -69,14 +39,36 @@ impl GetSet for Ppu {
     fn get(&mut self, address: u16) -> u8 {
         match address {
             0x2000 => unreachable!(),
+            0x2001 => unreachable!(),
+            0x2002 => {
+                // the first 5 bits are whatever was previously written in a PPU register
+                let r = self.ppustatus | self.bus;
+                self.ppustatus &= 0b0110_0000; // clear first bit (and first 5)
+                r
+            }
+            0x2003 => unreachable!(),
+            0x2004 => todo!("OAM data read"),
+            0x2005 => unreachable!(),
+            0x2006 => unreachable!(),
+            0x2007 => todo!("PPU data read"),
+            0x4014 => unreachable!(),
             _ => unimplemented!(),
         }
     }
     /// It's undefined behavior to give an address that's not between
     /// 0x2000 and 0x3FFF inclusive.
     fn set(&mut self, address: u16, value: u8) {
+        self.bus = value;
         match address {
-            0x2000 => self.control1 = value,
+            0x2000 => self.ppuctrl = value,
+            0x2001 => self.ppumask = value,
+            0x2002 => unreachable!(),
+            0x2003 => self.oamaddr = value,
+            0x2004 => todo!("OAM data write"),
+            0x2005 => todo!("scroll"),
+            0x2006 => self.ppuaddr = (self.ppuaddr << 8) | (value as u16),
+            0x2007 => todo!("PPU data write"),
+            0x4014 => todo!("OAM DMA"),
             _ => unreachable!(),
         }
     }

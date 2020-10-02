@@ -19,7 +19,7 @@ use crate::cpu::cpu::Cpu;
 use crate::cpu_map::CpuMap;
 use crate::getset::GetSet;
 use crate::memory::Memory;
-use crate::ppu::Ppu;
+use crate::ppu::ppu::Ppu;
 use crate::ppu_map::PpuMap;
 
 fn main() {

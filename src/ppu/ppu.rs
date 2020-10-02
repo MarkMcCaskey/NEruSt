@@ -66,7 +66,7 @@ impl Ppu {
 }
 
 impl GetSet for Ppu {
-    fn get(&self, address: u16) -> u8 {
+    fn get(&mut self, address: u16) -> u8 {
         match address {
             0x2000 => unreachable!(),
             _ => unimplemented!(),

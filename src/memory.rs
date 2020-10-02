@@ -17,7 +17,7 @@ impl Memory {
 }
 
 impl GetSet for Memory {
-    fn get(&self, addr: u16) -> u8 {
+    fn get(&mut self, addr: u16) -> u8 {
         self.memory[addr as usize]
     }
 

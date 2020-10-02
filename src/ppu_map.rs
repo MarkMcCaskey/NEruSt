@@ -5,7 +5,7 @@ pub struct PpuMap<'a> {
 }
 
 impl<'a> GetSet for PpuMap<'a> {
-    fn get(&self, addr: u16) -> u8 {
+    fn get(&mut self, addr: u16) -> u8 {
         match addr {
             0x0000..=0x3FFF => self.cart.get(addr),
             _ => unreachable!(),

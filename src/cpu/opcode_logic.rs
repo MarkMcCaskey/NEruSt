@@ -505,7 +505,7 @@ pub fn brk(cpu: &mut Cpu, cpu_map: &mut dyn GetSet) {
     cpu.pc = cpu_map.get(0xFFFE) as u16 | ((cpu_map.get(0xFFFF) as u16) << 8);
 }
 
-pub fn rti(cpu: &mut Cpu, cpu_map: &dyn GetSet) {
+pub fn rti(cpu: &mut Cpu, cpu_map: &mut dyn GetSet) {
     cpu.p = cpu_map.get(cpu.s.wrapping_add(1) as u16 | 0x100) & 0xCF | 0x20;
     let lo = cpu_map.get(cpu.s.wrapping_add(2) as u16 | 0x100);
     let hi = cpu_map.get(cpu.s.wrapping_add(3) as u16 | 0x100);
@@ -521,7 +521,7 @@ pub fn jsr(cpu: &mut Cpu, addr: u16, cpu_map: &mut dyn GetSet) {
     cpu.pc = addr
 }
 
-pub fn rts(cpu: &mut Cpu, cpu_map: &dyn GetSet) {
+pub fn rts(cpu: &mut Cpu, cpu_map: &mut dyn GetSet) {
     let lo = cpu_map.get(cpu.s.wrapping_add(1) as u16 | 0x100);
     let hi = cpu_map.get(cpu.s.wrapping_add(2) as u16 | 0x100);
     cpu.pc = (lo as u16 | ((hi as u16) << 8)).wrapping_add(1);
@@ -532,7 +532,7 @@ pub fn jmp(cpu: &mut Cpu, addr: u16) {
     cpu.pc = addr;
 }
 
-pub fn bit(cpu: &mut Cpu, addr: u16, cpu_map: &dyn GetSet) {
+pub fn bit(cpu: &mut Cpu, addr: u16, cpu_map: &mut dyn GetSet) {
     let val = cpu_map.get(addr);
     cpu.set_flag_value(ProcessorStatusFlag::Negative, (val >> 7) & 1 == 1);
     cpu.set_flag_value(ProcessorStatusFlag::Overflow, ((val >> 6) & 1) == 1);

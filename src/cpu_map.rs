@@ -8,7 +8,7 @@ pub struct CpuMap<'a, RAM: GetSet, PPU: GetSet, IO: GetSet> {
 }
 
 impl<'a, RAM: GetSet, PPU: GetSet, IO: GetSet> GetSet for CpuMap<'a, RAM, PPU, IO> {
-    fn get(&self, addr: u16) -> u8 {
+    fn get(&mut self, addr: u16) -> u8 {
         match addr {
             0x0000..=0x1FFF => self.ram.get(addr & 0x7FF),
             0x2000..=0x3FFF => self.ppu.get(addr & 0x7 | 0x2000),

@@ -79,7 +79,7 @@ pub struct CartridgeCpuView<'a> {
 }
 
 impl<'a> GetSet for CartridgeCpuView<'a> {
-    fn get(&self, addr: u16) -> u8 {
+    fn get(&mut self, addr: u16) -> u8 {
         let wrap = match self.cart.header.get_prg_rom_size() {
             0x4000 => 0x3FFF,
             0x8000 => 0x7FFF,
@@ -102,7 +102,7 @@ pub struct CartridgePpuView<'a> {
 }
 
 impl<'a> GetSet for CartridgePpuView<'a> {
-    fn get(&self, addr: u16) -> u8 {
+    fn get(&mut self, addr: u16) -> u8 {
         match addr {
             0x0000..=0x3FFF => self.cart.chr_rom.get(addr),
             e => panic!("Invalid address lookup in Cartridge for PPU: {:x}", e), // probably

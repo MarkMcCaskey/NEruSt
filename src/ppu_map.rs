@@ -1,7 +1,16 @@
+use crate::cartridge::CartridgePpuView;
 use crate::getset::GetSet;
+use crate::memory::Memory;
 
 pub struct PpuMap<'a> {
-    pub cart: &'a mut dyn GetSet,
+    ram: &'a mut Memory,
+    cart: CartridgePpuView<'a>,
+}
+
+impl<'a> PpuMap<'a> {
+    pub fn new(ram: &'a mut Memory, cart: CartridgePpuView<'a>) -> Self {
+        Self { ram, cart }
+    }
 }
 
 impl<'a> GetSet for PpuMap<'a> {

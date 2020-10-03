@@ -3,6 +3,7 @@
 //! Used to draw to the screen.
 
 use crate::getset::GetSet;
+use crate::ppu_map::PpuMap;
 
 #[derive(Debug, Clone, Default)]
 pub struct Ppu {
@@ -30,7 +31,7 @@ impl Ppu {
 
     /// Simulates a certain number of PPU cycles.
     /// Returns vblank.
-    pub fn run_instruction(&mut self, cycles: u8) -> bool {
+    pub fn run_instruction(&mut self, ppu_map: &mut PpuMap, cycles: u8) -> bool {
         false
     }
 }

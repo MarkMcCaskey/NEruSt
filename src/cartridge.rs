@@ -68,8 +68,8 @@ impl Cartridge {
     }
 
     /// Get the PPU's view of the cartridge.
-    pub fn ppu_view(&mut self) -> CartridgeCpuView {
-        CartridgeCpuView { cart: self }
+    pub fn ppu_view(&mut self) -> CartridgePpuView {
+        CartridgePpuView { cart: self }
     }
 }
 

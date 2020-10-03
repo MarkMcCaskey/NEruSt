@@ -26,8 +26,7 @@ fn main() {
     let settings = Settings::new();
 
     let mut cpu_ram = Memory::new(0x800);
-    let mut ppu_memory = Memory::new(0x4000);
-    let mut io = Memory::new(0x0020); // this will be... something... someday
+    let mut ppu_ram = Memory::new(0x4000);
     let mut cart = Cartridge::load_from_file(&settings.rom_file);
 
     // cpu
@@ -36,24 +35,14 @@ fn main() {
 
     let mut acc_cpu_cyc = 0;
     for it in 1.. {
-        let mut cpu_map = CpuMap {
-            ram: &mut cpu_ram,
-            ppu: &mut ppu,
-            io: &mut io,
-            cart: &mut cart.cpu_view(),
-        };
-        let inst = cpu_map.get(cpu.pc);
-        println!(
-            "{:05}: {:04X} {:2X}    A:{:02X} X:{:02X} Y:{:02X} P:{:02X} SP:{:02X} PPU:{:3},{:3} CYC:{}",
-            it, cpu.pc, inst, cpu.acc, cpu.x, cpu.y, cpu.p, cpu.s, 0, 0, acc_cpu_cyc,
-            );
-
-        // run an instruction
+        // run cpu
+        let mut cpu_map = CpuMap::new(&mut cpu_ram, &mut ppu, cart.cpu_view());
         let cpu_cyc = cpu.run_instruction(&mut cpu_map) as usize;
         acc_cpu_cyc += cpu_cyc;
 
         // run ppu
-        let vblank = ppu.run_instruction(3 * cpu_cyc as u8);
+        let mut ppu_map = PpuMap::new(&mut ppu_ram, cart.ppu_view());
+        let vblank = ppu.run_instruction(&mut ppu_map, 3 * cpu_cyc as u8);
         if vblank {
             cpu.nmi();
         }

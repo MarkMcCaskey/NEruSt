@@ -82,6 +82,11 @@ impl Cpu {
     pub fn run_instruction<CPU_MAP: GetSet>(&mut self, cpu_map: &mut CPU_MAP) -> u8 {
         let op = cpu_map.get(self.pc);
 
+        println!(
+            "CPU: {:04X} {:2X}    A:{:02X} X:{:02X} Y:{:02X} P:{:02X} SP:{:02X}",
+            self.pc, op, self.acc, self.x, self.y, self.p, self.s,
+        );
+
         // reset interrupt
         if self.reset {
             self.reset = false;

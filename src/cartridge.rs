@@ -80,20 +80,18 @@ pub struct CartridgeCpuView<'a> {
 
 impl<'a> GetSet for CartridgeCpuView<'a> {
     fn get(&mut self, addr: u16) -> u8 {
-        let wrap = match self.cart.header.get_prg_rom_size() {
-            0x4000 => 0x3FFF,
-            0x8000 => 0x7FFF,
-            e => panic!("Invalid header rom for this mapper: {:x}", e), // probably
-        };
+        let wrap = self.cart.header.get_prg_rom_size() as u16 - 1;
         match addr {
-            0x4020..=0x5FFF => unreachable!(), //probably
-            0x6000..=0x7FFF => unreachable!(), // probably
+            0x4020..=0x5FFF => unreachable!(),
+            0x6000..=0x7FFF => unreachable!(),
             0x8000..=0xFFFF => self.cart.prg_rom.get((addr - 0x8000) & wrap),
-            e => panic!("Invalid address lookup in Cartridge: {:x}", e), // probably
+            e => panic!("Invalid address lookup in Cartridge for CPU: {:x}", e),
         }
     }
 
-    fn set(&mut self, _addr: u16, _val: u8) {}
+    fn set(&mut self, _addr: u16, _val: u8) {
+        unreachable!()
+    }
 }
 
 /// The view the PPU has of the cartridge.
@@ -104,10 +102,12 @@ pub struct CartridgePpuView<'a> {
 impl<'a> GetSet for CartridgePpuView<'a> {
     fn get(&mut self, addr: u16) -> u8 {
         match addr {
-            0x0000..=0x3FFF => self.cart.chr_rom.get(addr),
-            e => panic!("Invalid address lookup in Cartridge for PPU: {:x}", e), // probably
+            0x0000..=0x1FFF => self.cart.chr_rom.get(addr),
+            e => unreachable!("Invalid address lookup in Cartridge for PPU: {:x}", e),
         }
     }
 
-    fn set(&mut self, _addr: u16, _val: u8) {}
+    fn set(&mut self, _addr: u16, _val: u8) {
+        unreachable!()
+    }
 }

@@ -16,12 +16,21 @@ impl<'a> PpuMap<'a> {
 impl<'a> GetSet for PpuMap<'a> {
     fn get(&mut self, addr: u16) -> u8 {
         match addr {
-            0x0000..=0x3FFF => self.cart.get(addr),
+            0x0000..=0x1FFF => self.cart.get(addr),
+            0x2000..=0x2FFF => self.ram.get(addr),
+            0x3000..=0x3EFF => self.ram.get(addr - 0x1000), // mirror
+            0x3F00..=0x3FFF => todo!("Palette RAM index get"),
             _ => unreachable!(),
         }
     }
 
     fn set(&mut self, addr: u16, val: u8) {
-        unreachable!("PPU should probably not be writing to the Cart (not verified in docs, maybe it's supposed to)");
+        match addr {
+            0x0000..=0x1FFF => unreachable!("Maybe?"),
+            0x2000..=0x2FFF => self.ram.set(addr, val),
+            0x3000..=0x3Eff => self.ram.set(addr - 0x1000, val), // mirror
+            0x3F00..=0x3FFF => todo!("Palette RAM index set"),
+            _ => unreachable!(),
+        }
     }
 }

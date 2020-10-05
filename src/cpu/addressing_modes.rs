@@ -1,4 +1,3 @@
-use crate::getset::GetSet;
 use crate::nes::Nes;
 
 impl Nes {

@@ -2,9 +2,7 @@
 //!
 //! Used to draw to the screen.
 
-use crate::getset::GetSet;
 use crate::nes::Nes;
-use crate::ppu_map::PpuMap;
 
 #[derive(Debug, Clone, Default)]
 pub struct Ppu {
@@ -37,17 +35,15 @@ impl Nes {
     pub fn step_ppu(&mut self, cycles: u8) -> bool {
         false
     }
-}
 
-impl GetSet for Ppu {
-    fn get(&mut self, address: u16) -> u8 {
+    pub fn ppu_read_reg(&mut self, address: u16) -> u8 {
         match address {
             0x2000 => unreachable!(),
             0x2001 => unreachable!(),
             0x2002 => {
                 // the first 5 bits are whatever was previously written in a PPU register
-                let r = self.ppustatus | self.bus;
-                self.ppustatus &= 0b0110_0000; // clear first bit (and first 5)
+                let r = self.ppu.ppustatus | self.ppu.bus;
+                self.ppu.ppustatus &= 0b0110_0000; // clear first bit (and first 5)
                 r
             }
             0x2003 => unreachable!(),
@@ -61,16 +57,16 @@ impl GetSet for Ppu {
     }
     /// It's undefined behavior to give an address that's not between
     /// 0x2000 and 0x3FFF inclusive.
-    fn set(&mut self, address: u16, value: u8) {
-        self.bus = value;
+    pub fn ppu_write_reg(&mut self, address: u16, value: u8) {
+        self.ppu.bus = value;
         match address {
-            0x2000 => self.ppuctrl = value,
-            0x2001 => self.ppumask = value,
+            0x2000 => self.ppu.ppuctrl = value,
+            0x2001 => self.ppu.ppumask = value,
             0x2002 => unreachable!(),
-            0x2003 => self.oamaddr = value,
+            0x2003 => self.ppu.oamaddr = value,
             0x2004 => todo!("OAM data write"),
             0x2005 => todo!("scroll"),
-            0x2006 => self.ppuaddr = (self.ppuaddr << 8) | (value as u16),
+            0x2006 => self.ppu.ppuaddr = (self.ppu.ppuaddr << 8) | (value as u16),
             0x2007 => todo!("PPU data write"),
             0x4014 => todo!("OAM DMA"),
             _ => unreachable!(),

@@ -4,13 +4,9 @@ mod args;
 
 mod cartridge;
 mod cpu;
-mod cpu_map;
-mod getset;
 mod header;
-mod memory;
 mod nes;
 mod ppu;
-mod ppu_map;
 
 use crate::args::Settings;
 use crate::cartridge::Cartridge;

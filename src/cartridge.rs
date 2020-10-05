@@ -2,19 +2,17 @@
     THIS CARTRIDGE ONLY WORK FOR SMB
 */
 
-use crate::getset::GetSet;
 use std::fs::File;
 use std::io::prelude::*;
 use std::io::BufReader;
 use std::path::Path;
 
 use crate::header::*;
-use crate::memory::*;
 
 pub struct Cartridge {
     pub header: INESHeader,
-    pub prg_rom: Memory,
-    pub chr_rom: Memory,
+    pub prg_rom: Box<[u8]>,
+    pub chr_rom: Box<[u8]>,
 }
 
 impl Cartridge {
@@ -45,12 +43,12 @@ impl Cartridge {
         // extract PRG rom
         let mut prg_rom_bytes = vec![0u8; header.get_prg_rom_size()].into_boxed_slice();
         buf_reader.read_exact(&mut prg_rom_bytes).unwrap();
-        let prg_rom = Memory::from_boxed_slice(prg_rom_bytes);
+        let prg_rom = prg_rom_bytes;
 
         // extract chr rom
         let mut chr_rom_bytes = vec![0u8; header.get_chr_rom_size()].into_boxed_slice();
         buf_reader.read_exact(&mut chr_rom_bytes).unwrap();
-        let chr_rom = Memory::from_boxed_slice(chr_rom_bytes);
+        let chr_rom = chr_rom_bytes;
 
         // some other shit later
 
@@ -78,18 +76,18 @@ pub struct CartridgeCpuView<'a> {
     cart: &'a mut Cartridge,
 }
 
-impl<'a> GetSet for CartridgeCpuView<'a> {
-    fn get(&mut self, addr: u16) -> u8 {
-        let wrap = self.cart.header.get_prg_rom_size() as u16 - 1;
+impl<'a> CartridgeCpuView<'a> {
+    pub fn get(&mut self, addr: u16) -> u8 {
+        let wrap = self.cart.header.get_prg_rom_size() as usize - 1;
         match addr {
             0x4020..=0x5FFF => unreachable!(),
             0x6000..=0x7FFF => unreachable!(),
-            0x8000..=0xFFFF => self.cart.prg_rom.get((addr - 0x8000) & wrap),
+            0x8000..=0xFFFF => self.cart.prg_rom[(addr - 0x8000) as usize & wrap],
             e => panic!("Invalid address lookup in Cartridge for CPU: {:x}", e),
         }
     }
 
-    fn set(&mut self, _addr: u16, _val: u8) {
+    pub fn set(&mut self, _addr: u16, _val: u8) {
         unreachable!()
     }
 }
@@ -99,15 +97,15 @@ pub struct CartridgePpuView<'a> {
     cart: &'a mut Cartridge,
 }
 
-impl<'a> GetSet for CartridgePpuView<'a> {
-    fn get(&mut self, addr: u16) -> u8 {
+impl<'a> CartridgePpuView<'a> {
+    pub fn get(&mut self, addr: u16) -> u8 {
         match addr {
-            0x0000..=0x1FFF => self.cart.chr_rom.get(addr),
+            0x0000..=0x1FFF => self.cart.chr_rom[addr as usize],
             e => unreachable!("Invalid address lookup in Cartridge for PPU: {:x}", e),
         }
     }
 
-    fn set(&mut self, _addr: u16, _val: u8) {
+    pub fn set(&mut self, _addr: u16, _val: u8) {
         unreachable!()
     }
 }

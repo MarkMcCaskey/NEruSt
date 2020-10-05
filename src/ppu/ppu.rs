@@ -3,6 +3,7 @@
 //! Used to draw to the screen.
 
 use crate::getset::GetSet;
+use crate::nes::Nes;
 use crate::ppu_map::PpuMap;
 
 #[derive(Debug, Clone, Default)]
@@ -28,10 +29,12 @@ impl Ppu {
     pub fn new() -> Self {
         Self::default()
     }
+}
 
+impl Nes {
     /// Simulates a certain number of PPU cycles.
     /// Returns vblank.
-    pub fn run_instruction(&mut self, ppu_map: &mut PpuMap, cycles: u8) -> bool {
+    pub fn step_ppu(&mut self, cycles: u8) -> bool {
         false
     }
 }

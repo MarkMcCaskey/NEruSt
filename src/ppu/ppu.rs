@@ -78,7 +78,7 @@ impl Nes {
                 } else {
                     self.ppu.y_scroll = value;
                 }
-                self.ppu.scroll_bit != self.ppu.scroll_bit;
+                self.ppu.scroll_bit = !self.ppu.scroll_bit;
             }
             0x6 => self.ppu.ppuaddr = (self.ppu.ppuaddr << 8) | (value as u16),
             0x7 => todo!("PPU data write"),

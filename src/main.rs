@@ -35,8 +35,6 @@ mod wasm {
         screen: Vec<u8>,
     }
 
-    //#[cfg(target = "wasm32-unknown-unknown")]
-    //mod wasm {
     extern "C" {
         fn draw_screen(ptr: usize);
     }
@@ -68,8 +66,11 @@ mod wasm {
 
     /// controller state is a bitmap of all the buttons in this order
     /// LEFT, UP, RIGHT, DOWN, A, B, START, SELECT
+    ///
+    /// With the first 8 bits being player 1 and the second 8 bits being player 2's
+    /// input with bytes in little endian order.
     #[no_mangle]
-    extern "C" fn run_frame(emulator: &mut Emulator, _controller_state: u8) {
+    extern "C" fn run_frame(emulator: &mut Emulator, _controller_state: u16) {
         // TODO: convert and pass controller state
         /*for it in 1..2 {
             {
